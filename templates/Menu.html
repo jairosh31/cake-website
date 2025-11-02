@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Menu - Heavenly Delights Bakery{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cart-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: var(--primary-brown);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 5px;
+        box-shadow: var(--shadow-lg);
+        z-index: 1000;
+        display: none;
+        animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cart-notification" id="cartNotification">
+    <strong id="cartMessage">Item added to cart!</strong>
+</div>
+
+<h1 class="text-center mb-4">Our Delicious Menu</h1>
+
+{% if not logged_in %}
+<div class="form-container" style="background-color: #fff3cd; border: 2px solid #ffc107; margin-bottom: 2rem;">
+    <p style="text-align: center; margin: 0; color: var(--dark-brown);">
+        <strong>Please <a href="{{ url_for('login') }}" style="color: var(--primary-brown);">login</a> to add items to your cart.</strong>
+    </p>
+</div>
+{% endif %}
+
+<div class="product-grid">
+    <div class="product-card">
+        <img src="{{ url_for('static', filename='tiramisu.jpg') }}" alt="Tiramisu Cake">
+        <div class="product-info">
+            <h3>Tiramisu Cake</h3>
+            <p>Layers of coffee-soaked sponge, mascarpone, and cocoa dust.</p>
+            <p class="product-price">$55.00 (Whole)</p>
+            <div class="form-group">
+                <label for="quantity-tiramisu">Quantity:</label>
+                <input type="number" id="quantity-tiramisu" name="quantity-tiramisu" value="1" min="1">
+            </div>
+            <div class="form-group">
+                <label for="size-tiramisu">Size:</label>
+                <select id="size-tiramisu" name="size-tiramisu">
+                    <option value="Slice ($8.00)">Slice ($8.00)</option>
+                    <option value="Small (6\")">Small (6")</option>
+                    <option value="Large (10\")">Large (10")</option>
+                </select>
+            </div>
+            <button class="btn-primary add-to-cart-btn" style="width: 100%;" 
+                    data-product="Tiramisu Cake" 
+                    data-price="55.00"
+                    data-quantity-id="quantity-tiramisu"
+                    data-size-id="size-tiramisu">
+                Add to Basket
+            </button>
+        </div>
+    </div>
+    
+    <div class="product-card">
+        <img src="{{ url_for('static', filename='BlackForestCake.jpg') }}" alt="Black Forest Cake">
+        <div class="product-info">
+            <h3>Black Forest Cake</h3>
+            <p>Chocolate sponge, whipped cream, cherries, and Kirsch liqueur.</p>
+            <p class="product-price">$50.00 (Whole)</p>
+            <div class="form-group">
+                <label for="quantity-blackforest">Quantity:</label>
+                <input type="number" id="quantity-blackforest" name="quantity-blackforest" value="1" min="1">
+            </div>
+            <div class="form-group">
+                <label for="size-blackforest">Size:</label>
+                <select id="size-blackforest" name="size-blackforest">
+                    <option value="Slice ($7.50)">Slice ($7.50)</option>
+                    <option value="Small (6\")">Small (6")</option>
+                    <option value="Large (10\")">Large (10")</option>
+                </select>
+            </div>
+            <button class="btn-primary add-to-cart-btn" style="width: 100%;"
+                    data-product="Black Forest Cake"
+                    data-price="50.00"
+                    data-quantity-id="quantity-blackforest"
+                    data-size-id="size-blackforest">
+                Add to Basket
+            </button>
+        </div>
+    </div>
+    
+    <div class="product-card">
+        <img src="{{ url_for('static', filename='operacake.jpg') }}" alt="Opera Noir Cake">
+        <div class="product-info">
+            <h3>Opera Noir Cake</h3>
+            <p>French almond sponge, coffee buttercream, and dark chocolate ganache.</p>
+            <p class="product-price">$60.00 (Whole)</p>
+            <div class="form-group">
+                <label for="quantity-opera">Quantity:</label>
+                <input type="number" id="quantity-opera" name="quantity-opera" value="1" min="1">
+            </div>
+            <div class="form-group">
+                <label for="size-opera">Size:</label>
+                <select id="size-opera" name="size-opera">
+                    <option value="Slice ($9.00)">Slice ($9.00)</option>
+                    <option value="Small (6\")">Small (6")</option>
+                    <option value="Large (10\")">Large (10")</option>
+                </select>
+            </div>
+            <button class="btn-primary add-to-cart-btn" style="width: 100%;"
+                    data-product="Opera Noir Cake"
+                    data-price="60.00"
+                    data-quantity-id="quantity-opera"
+                    data-size-id="size-opera">
+                Add to Basket
+            </button>
+        </div>
+    </div>
+    
+    <div class="product-card">
+        <img src="{{ url_for('static', filename='royalvelvet.jpg') }}" alt="Royal Velvet Cake">
+        <div class="product-info">
+            <h3>Royal Velvet Cake</h3>
+            <p>Our classic red velvet layered with rich, luxurious cream cheese frosting.</p>
+            <p class="product-price">$48.00 (Whole)</p>
+            <div class="form-group">
+                <label for="quantity-royalvelvet">Quantity:</label>
+                <input type="number" id="quantity-royalvelvet" name="quantity-royalvelvet" value="1" min="1">
+            </div>
+            <div class="form-group">
+                <label for="size-royalvelvet">Size:</label>
+                <select id="size-royalvelvet" name="size-royalvelvet">
+                    <option value="Slice ($7.00)">Slice ($7.00)</option>
+                    <option value="Small (6\")">Small (6")</option>
+                    <option value="Large (10\")">Large (10")</option>
+                </select>
+            </div>
+            <button class="btn-primary add-to-cart-btn" style="width: 100%;"
+                    data-product="Royal Velvet Cake"
+                    data-price="48.00"
+                    data-quantity-id="quantity-royalvelvet"
+                    data-size-id="size-royalvelvet">
+                Add to Basket
+            </button>
+        </div>
+    </div>
+    
+    <div class="product-card">
+        <img src="{{ url_for('static', filename='overloadcake.jpg') }}" alt="Overload Cake">
+        <div class="product-info">
+            <h3>Overload Cake</h3>
+            <p>Dense chocolate cake topped with a medley of chocolate bars and candies.</p>
+            <p class="product-price">$52.00 (Whole)</p>
+            <div class="form-group">
+                <label for="quantity-overload">Quantity:</label>
+                <input type="number" id="quantity-overload" name="quantity-overload" value="1" min="1">
+            </div>
+            <div class="form-group">
+                <label for="size-overload">Size:</label>
+                <select id="size-overload" name="size-overload">
+                    <option value="Slice ($7.75)">Slice ($7.75)</option>
+                    <option value="Small (6\")">Small (6")</option>
+                    <option value="Large (10\")">Large (10")</option>
+                </select>
+            </div>
+            <button class="btn-primary add-to-cart-btn" style="width: 100%;"
+                    data-product="Overload Cake"
+                    data-price="52.00"
+                    data-quantity-id="quantity-overload"
+                    data-size-id="size-overload">
+                Add to Basket
+            </button>
+        </div>
+    </div>
+    
+    <div class="product-card">
+        <img src="{{ url_for('static', filename='redcupcakes.jpg') }}" alt="Velvet Red Cupcakes">
+        <div class="product-info">
+            <h3>Velvet Red Cupcakes</h3>
+            <p>Moist red velvet cupcakes with a swirl of vanilla cream cheese frosting.</p>
+            <p class="product-price">$3.50 / Each</p>
+            <div class="form-group">
+                <label for="quantity-cupcakes">Quantity:</label>
+                <input type="number" id="quantity-cupcakes" name="quantity-cupcakes" value="1" min="1">
+            </div>
+            <div class="form-group">
+                <label for="package-cupcakes">Package:</label>
+                <select id="package-cupcakes" name="package-cupcakes">
+                    <option value="Single">Single</option>
+                    <option value="Half-Dozen ($18.00)">Half-Dozen ($18.00)</option>
+                    <option value="Dozen ($35.00)">Dozen ($35.00)</option>
+                </select>
+            </div>
+            <button class="btn-primary add-to-cart-btn" style="width: 100%;"
+                    data-product="Velvet Red Cupcakes"
+                    data-price="3.50"
+                    data-quantity-id="quantity-cupcakes"
+                    data-size-id="package-cupcakes">
+                Add to Basket
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const addToCartButtons = document.querySelectorAll('.add-to-cart-btn');
+        
+        addToCartButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const productName = this.getAttribute('data-product');
+                const price = this.getAttribute('data-price');
+                const quantityId = this.getAttribute('data-quantity-id');
+                const sizeId = this.getAttribute('data-size-id');
+                
+                const quantity = parseInt(document.getElementById(quantityId).value) || 1;
+                const size = document.getElementById(sizeId).value || '';
+                
+                {% if logged_in %}
+                    // User is logged in - add to cart via API
+                    fetch('{{ url_for("add_to_cart") }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            product_name: productName,
+                            quantity: quantity,
+                            size: size,
+                            price: price
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showNotification(data.message);
+                            // Update cart count in header if element exists
+                            const cartCountEl = document.getElementById('cartCount');
+                            if (cartCountEl) {
+                                cartCountEl.textContent = data.cart_count;
+                            }
+                        } else {
+                            alert(data.message || 'Failed to add item to cart');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred. Please try again.');
+                    });
+                {% else %}
+                    // User not logged in
+                    alert('Please login to add items to your cart.');
+                    window.location.href = '{{ url_for("login") }}';
+                {% endif %}
+            });
+        });
+    });
+    
+    function showNotification(message) {
+        const notification = document.getElementById('cartNotification');
+        const messageEl = document.getElementById('cartMessage');
+        
+        messageEl.textContent = message;
+        notification.style.display = 'block';
+        
+        setTimeout(() => {
+            notification.style.display = 'none';
+        }, 3000);
+    }
+</script>
+{% endblock %}

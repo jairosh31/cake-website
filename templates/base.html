@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="description" content="Heavenly Delights Bakery - Premium cakes and baked goods. Custom orders available.">
+    <title>{% block title %}Heavenly Delights Bakery{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1 class="logo">Heavenly Delights Bakery</h1>
+            <div class="auth-links">
+                {% if logged_in %}
+                    <span style="color: var(--rose-accent); margin-right: 1rem;">Welcome, {{ session.user_name if session.user_name else session.user_email }}</span>
+                    <a href="{{ url_for('logout') }}" class="btn-secondary">Logout</a>
+                    {% if cart_count and cart_count > 0 %}
+                        <a href="{{ url_for('records') }}" class="btn-secondary" style="position: relative; margin-left: 0.5rem;">
+                            Cart (<span id="cartCount">{{ cart_count }}</span>)
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-secondary">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    
+    <nav class="main-nav">
+        <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+        <a href="{{ url_for('menu') }}" class="nav-link">Menu</a>
+        <a href="{{ url_for('customize') }}" class="nav-link">Customize</a>
+        <a href="{{ url_for('contact') }}" class="nav-link">Contact</a>
+        <a href="{{ url_for('records') }}" class="nav-link">Records</a>
+    </nav>
+    
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2025 Heavenly Delights Bakery. All rights reserved.</p>
+            <p class="tagline">Bake with passion, served with a smile.</p>
+        </div>
+    </footer>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

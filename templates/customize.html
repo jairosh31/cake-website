@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block title %}Customize Your Cake - Heavenly Delights Bakery{% endblock %}
+
+{% block extra_css %}
+<style>
+    .customize-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+    
+    .customize-form {
+        background-color: var(--white);
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: var(--shadow-md);
+    }
+    
+    .price-summary {
+        background: linear-gradient(135deg, var(--accent-brown) 0%, var(--primary-brown) 100%);
+        color: var(--white);
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: var(--shadow-md);
+        position: sticky;
+        top: 2rem;
+        height: fit-content;
+    }
+    
+    .price-summary h3 {
+        color: var(--white);
+        margin-bottom: 1.5rem;
+    }
+    
+    .price-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .price-total {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 2px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .radio-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .radio-option {
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    
+    .radio-option:hover {
+        border-color: var(--accent-brown);
+        background-color: var(--light-cream);
+    }
+    
+    .radio-option input[type="radio"] {
+        margin-right: 0.5rem;
+    }
+    
+    .radio-option input[type="radio"]:checked + label {
+        color: var(--primary-brown);
+        font-weight: 600;
+    }
+    
+    .login-required {
+        background-color: #fff3cd;
+        border: 2px solid #ffc107;
+        padding: 1.5rem;
+        border-radius: 5px;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    @media (max-width: 768px) {
+        .customize-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .price-summary {
+            position: relative;
+            top: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="text-center">Design Your Dream Cake</h1>
+
+{% if not logged_in %}
+<div class="login-required">
+    <p style="margin: 0 0 1rem 0; color: var(--dark-brown); font-size: 1.1rem;">
+        <strong>Please login to customize and save your cake orders!</strong>
+    </p>
+    <a href="{{ url_for('login') }}" class="btn-primary">Login Now</a>
+    <p style="margin-top: 1rem; color: var(--text-medium);">
+        Custom orders will automatically be saved to your account after login.
+    </p>
+</div>
+{% endif %}
+
+<div class="customize-grid">
+    <div class="customize-form">
+        <form id="cakeForm" onchange="updatePrice()">
+            <h2 class="mb-3">1. Cake Specifications</h2>
+            
+            <div class="form-group">
+                <label class="mb-2">Size & Shape (Base Price)</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="size1" name="size" value="15" data-name="Small Round (6')" checked>
+                        <label for="size1">Small Round (6") - Base Price: $15.00</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="size2" name="size" value="30" data-name="Medium Square (8')">
+                        <label for="size2">Medium Square (8") - Base Price: $30.00</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="size3" name="size" value="60" data-name="Large Two-Tier">
+                        <label for="size3">Large Two-Tier - Base Price: $60.00</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="flavor">2. Cake Flavor (+ Cost)</label>
+                <select id="flavor" name="flavor" class="form-control">
+                    <option value="0" data-name="Classic Vanilla">Classic Vanilla (+$0.00)</option>
+                    <option value="5" data-name="Rich Chocolate">Rich Chocolate (+$5.00)</option>
+                    <option value="8" data-name="Red Velvet">Red Velvet (+$8.00)</option>
+                    <option value="10" data-name="Zesty Lemon">Zesty Lemon (+$10.00)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="frosting">3. Frosting Type (+ Cost)</label>
+                <select id="frosting" name="frosting" class="form-control">
+                    <option value="0" data-name="Vanilla Buttercream">Vanilla Buttercream (+$0.00)</option>
+                    <option value="5" data-name="Cream Cheese">Cream Cheese (+$5.00)</option>
+                    <option value="12" data-name="Chocolate Ganache">Chocolate Ganache (+$12.00)</option>
+                    <option value="15" data-name="Mirror Glaze">Mirror Glaze (+$15.00)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="filling">4. Special Filling (Select One)</label>
+                <select id="filling" name="filling" class="form-control">
+                    <option value="0" data-name="No Filling">No Filling (+$0.00)</option>
+                    <option value="5" data-name="Fresh Strawberry Jam">Fresh Strawberry Jam (+$5.00)</option>
+                    <option value="7" data-name="Chocolate Mousse">Chocolate Mousse (+$7.00)</option>
+                    <option value="15" data-name="Premium Salted Caramel">Premium Salted Caramel (+$15.00)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="message">5. Custom Message (Optional)</label>
+                <textarea id="message" name="message" rows="3" placeholder="E.g., Happy Birthday Sarah! or Congratulations!" class="form-control"></textarea>
+            </div>
+        </form>
+    </div>
+    
+    <div class="price-summary">
+        <h3>Your Cake Total</h3>
+        <div class="price-item">
+            <span>Base Price:</span>
+            <span id="basePrice">$15.00</span>
+        </div>
+        <div class="price-item">
+            <span>Flavor & Frosting:</span>
+            <span id="flavorFrostingExtra">$0.00</span>
+        </div>
+        <div class="price-item">
+            <span>Filling Extra:</span>
+            <span id="fillingExtra">$0.00</span>
+        </div>
+        <div class="price-item price-total">
+            <span>ESTIMATED TOTAL:</span>
+            <span id="totalPrice">$15.00</span>
+        </div>
+        <button onclick="submitOrder()" class="btn-secondary" style="width: 100%; margin-top: 1.5rem; background-color: var(--rose-accent);" {% if not logged_in %}disabled title="Please login first"{% endif %}>
+            {% if logged_in %}Confirm & Save Order{% else %}Login to Save Order{% endif %}
+        </button>
+        <p style="font-size: 0.85rem; margin-top: 1rem; opacity: 0.9;">
+            {% if logged_in %}
+                (Order will be automatically saved to your account.)
+            {% else %}
+                (Please login to save your custom cake order.)
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<script>
+    const cakeForm = document.getElementById('cakeForm');
+    const isLoggedIn = {{ 'true' if logged_in else 'false' }};
+    
+    function getSelectedData(name) {
+        const element = cakeForm.querySelector(`[name="${name}"]:checked, [name="${name}"]`);
+        
+        if (element.type === 'radio') {
+            return {
+                value: parseFloat(element.value),
+                name: element.dataset.name
+            };
+        } else if (element.tagName === 'SELECT') {
+            const selectedOption = element.options[element.selectedIndex];
+            return {
+                value: parseFloat(selectedOption.value),
+                name: selectedOption.dataset.name
+            };
+        }
+        return { value: 0, name: '' };
+    }
+    
+    function updatePrice() {
+        const sizeSelection = getSelectedData('size');
+        const flavorSelection = getSelectedData('flavor');
+        const frostingSelection = getSelectedData('frosting');
+        const fillingSelection = getSelectedData('filling');
+        
+        const basePrice = sizeSelection.value;
+        const flavorFrostingExtra = flavorSelection.value + frostingSelection.value;
+        const fillingExtra = fillingSelection.value;
+        const total = basePrice + flavorFrostingExtra + fillingExtra;
+        
+        document.getElementById('basePrice').textContent = `$${basePrice.toFixed(2)}`;
+        document.getElementById('flavorFrostingExtra').textContent = `$${flavorFrostingExtra.toFixed(2)}`;
+        document.getElementById('fillingExtra').textContent = `$${fillingExtra.toFixed(2)}`;
+        document.getElementById('totalPrice').textContent = `$${total.toFixed(2)}`;
+    }
+    
+    function submitOrder() {
+        if (!isLoggedIn) {
+            alert('Please login to save your custom cake order.');
+            window.location.href = '{{ url_for("login") }}';
+            return;
+        }
+        
+        const sizeSelection = getSelectedData('size');
+        const flavorSelection = getSelectedData('flavor');
+        const frostingSelection = getSelectedData('frosting');
+        const fillingSelection = getSelectedData('filling');
+        const customMessage = document.getElementById('message').value.trim() || "No custom message provided.";
+        const total = document.getElementById('totalPrice').textContent;
+        
+        // Prepare order data
+        const orderData = {
+            size: sizeSelection,
+            flavor: flavorSelection,
+            frosting: frostingSelection,
+            filling: fillingSelection,
+            custom_message: customMessage,
+            total_price: total
+        };
+        
+        // Show loading
+        const button = document.querySelector('button[onclick="submitOrder()"]');
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Saving Order...';
+        
+        // Send to server
+        fetch('{{ url_for("submit_custom_order") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(orderData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Your custom cake order has been saved to your account!\n\nOrder ID: #' + data.order_id + '\n\nYou can view it in your Records page.');
+                // Reset form
+                cakeForm.reset();
+                document.getElementById('size1').checked = true;
+                updatePrice();
+            } else {
+                alert('Error: ' + (data.message || 'Failed to save order. Please try again.'));
+            }
+            button.disabled = false;
+            button.textContent = originalText;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while saving your order. Please try again.');
+            button.disabled = false;
+            button.textContent = originalText;
+        });
+    }
+    
+    window.onload = updatePrice;
+</script>
+{% endblock %}

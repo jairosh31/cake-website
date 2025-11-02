@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}Order Records - Heavenly Delights Bakery{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 class="text-center">My Account</h2>
+    <p class="text-center" style="color: var(--text-medium); margin-bottom: 2rem;">
+        Welcome back, <strong>{{ session.user_name if session.user_name else session.user_email }}</strong>!
+    </p>
+    
+    {% if not logged_in %}
+    <div style="background-color: #fff3cd; border: 2px solid #ffc107; padding: 1.5rem; border-radius: 5px; margin-bottom: 2rem; text-align: center;">
+        <p style="margin: 0 0 1rem 0; color: var(--dark-brown);">
+            <strong>Please login to view your account</strong>
+        </p>
+        <a href="{{ url_for('login') }}" class="btn-primary">Login Now</a>
+    </div>
+    {% else %}
+    
+    <!-- Shopping Cart Section -->
+    {% if cart and cart|length > 0 %}
+    <div class="cart-section" style="background-color: var(--light-cream); padding: 1.5rem; border-radius: 10px; border: 2px solid var(--accent-brown); margin-bottom: 2rem;">
+        <h3 style="color: var(--primary-brown); margin-bottom: 1rem;">Your Shopping Cart ({{ cart|length }} items)</h3>
+        <div id="cartItems">
+            {% for item in cart %}
+            <div class="cart-item" style="background-color: white; padding: 1rem; margin-bottom: 0.5rem; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;" data-item-id="{{ item.id }}">
+                <div>
+                    <strong>{{ item.product_name }}</strong><br>
+                    <small style="color: var(--text-medium);">
+                        Quantity: {{ item.quantity }} | Size: {{ item.size }} | Price: ${{ item.price }}
+                    </small>
+                </div>
+                <button class="btn-secondary remove-from-cart" style="padding: 0.5rem 1rem; font-size: 0.9rem;" data-item-id="{{ item.id }}">Remove</button>
+            </div>
+            {% endfor %}
+        </div>
+        <div style="margin-top: 1rem; text-align: right;">
+            <button class="btn-secondary" id="clearCart" style="margin-right: 0.5rem;">Clear Cart</button>
+            <a href="{{ url_for('menu') }}" class="btn-secondary">Continue Shopping</a>
+        </div>
+    </div>
+    {% else %}
+    <div style="background-color: var(--light-cream); padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; text-align: center;">
+        <p style="color: var(--text-medium);">Your cart is empty. <a href="{{ url_for('menu') }}" style="color: var(--primary-brown);">Start shopping!</a></p>
+    </div>
+    {% endif %}
+    
+    <!-- Final Order Submission Form -->
+    {% if cart and cart|length > 0 %}
+    <div style="background-color: white; padding: 2rem; border-radius: 10px; box-shadow: var(--shadow-md); margin-bottom: 2rem;">
+        <h3 style="color: var(--primary-brown); margin-bottom: 1.5rem;">Complete Your Order</h3>
+        <form id="finalOrderForm">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" value="{{ session.user_name if session.user_name else '' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" value="{{ session.user_email }}" readonly style="background-color: #e9ecef;">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="address">Delivery/Pickup Address</label>
+                <textarea id="address" name="address" rows="2" required></textarea>
+            </div>
+            
+            <button type="submit" class="btn-primary" style="width: 100%;">Submit Order</button>
+        </form>
+    </div>
+    {% endif %}
+    
+    <!-- Orders History -->
+    <div class="orders-section" style="background-color: white; padding: 2rem; border-radius: 10px; box-shadow: var(--shadow-md);">
+        <h3 style="color: var(--primary-brown); margin-bottom: 1.5rem;">Order History</h3>
+        <div id="ordersList">
+            {% if final_orders and final_orders|length > 0 %}
+                <h4 style="color: var(--accent-brown); margin-top: 1rem; margin-bottom: 0.5rem;">Completed Orders</h4>
+                {% for order in final_orders %}
+                <div class="order-item" style="background-color: var(--light-cream); padding: 1rem; margin-bottom: 1rem; border-radius: 5px; border-left: 4px solid var(--primary-brown);">
+                    <strong>Order #{{ order.order_id }}</strong> - {{ order.date }}<br>
+                    <small style="color: var(--text-medium);">
+                        <strong>Customer:</strong> {{ order.user_name }} ({{ order.user_email }})<br>
+                        <strong>Phone:</strong> {{ order.phone }}<br>
+                        <strong>Address:</strong> {{ order.address }}<br>
+                        <strong>Total Items:</strong> {{ order.total_items }}<br>
+                        <strong>Status:</strong> <span style="color: var(--primary-brown); font-weight: bold;">{{ order.status }}</span>
+                        {% if order.items %}
+                        <br><strong>Items:</strong>
+                        <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                            {% for item in order.items %}
+                            <li>{{ item.product_name }} - Qty: {{ item.quantity }}, Size: {{ item.size }}, Price: ${{ item.price }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </small>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            {% if custom_orders and custom_orders|length > 0 %}
+                {% if final_orders and final_orders|length > 0 %}
+                <h4 style="color: var(--accent-brown); margin-top: 1.5rem; margin-bottom: 0.5rem;">Custom Cake Orders</h4>
+                {% else %}
+                <h4 style="color: var(--accent-brown); margin-top: 1rem; margin-bottom: 0.5rem;">Custom Cake Orders</h4>
+                {% endif %}
+                {% for order in custom_orders %}
+                <div class="order-item" style="background-color: var(--light-cream); padding: 1rem; margin-bottom: 1rem; border-radius: 5px; border-left: 4px solid var(--primary-brown);">
+                    <strong>Custom Order #{{ order.order_id }}</strong> - {{ order.date }}<br>
+                    <small style="color: var(--text-medium);">
+                        <strong>Type:</strong> {{ order.order_type }}<br>
+                        <strong>Size:</strong> {{ order.size }} (${{ order.size_price }})<br>
+                        <strong>Flavor:</strong> {{ order.flavor }} (${{ order.flavor_price }})<br>
+                        <strong>Frosting:</strong> {{ order.frosting }} (${{ order.frosting_price }})<br>
+                        <strong>Filling:</strong> {{ order.filling }} (${{ order.filling_price }})<br>
+                        {% if order.custom_message %}
+                        <strong>Message:</strong> {{ order.custom_message }}<br>
+                        {% endif %}
+                        <strong>Total Price:</strong> <span style="color: var(--primary-brown); font-weight: bold;">{{ order.total_price }}</span><br>
+                        <strong>Status:</strong> <span style="color: var(--primary-brown); font-weight: bold;">{{ order.status }}</span>
+                    </small>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            {% if orders and orders|length > 0 %}
+                {% if final_orders and final_orders|length > 0 or custom_orders and custom_orders|length > 0 %}
+                <h4 style="color: var(--accent-brown); margin-top: 1.5rem; margin-bottom: 0.5rem;">Cart Items (Auto-saved)</h4>
+                {% endif %}
+                {% for order in orders %}
+                <div class="order-item" style="background-color: var(--light-cream); padding: 1rem; margin-bottom: 1rem; border-radius: 5px; border-left: 4px solid var(--accent-brown);">
+                    <strong>Cart Item #{{ order.order_id }}</strong> - {{ order.date }}<br>
+                    <small style="color: var(--text-medium);">
+                        <strong>Item:</strong> {{ order.product }} | 
+                        <strong>Quantity:</strong> {{ order.quantity }} | 
+                        <strong>Size:</strong> {{ order.size }} | 
+                        <strong>Price:</strong> ${{ order.price }}<br>
+                        <strong>Status:</strong> <span style="color: var(--accent-brown);">{{ order.status }}</span>
+                    </small>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            {% if (not orders or orders|length == 0) and (not final_orders or final_orders|length == 0) and (not custom_orders or custom_orders|length == 0) %}
+                <p style="color: var(--text-medium); text-align: center;">No orders yet. Items added to cart or custom cake orders will automatically appear here!</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    {% if logged_in and cart and cart|length > 0 %}
+    // Remove item from cart
+    document.querySelectorAll('.remove-from-cart').forEach(button => {
+        button.addEventListener('click', function() {
+            const itemId = parseInt(this.getAttribute('data-item-id'));
+            
+            fetch('{{ url_for("remove_from_cart") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    item_id: itemId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload(); // Reload page to show updated cart
+                } else {
+                    alert(data.message || 'Failed to remove item');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            });
+        });
+    });
+    
+    // Clear cart
+    document.getElementById('clearCart')?.addEventListener('click', function() {
+        if (confirm('Are you sure you want to clear your entire cart?')) {
+            fetch('{{ url_for("clear_cart") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message || 'Failed to clear cart');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            });
+        }
+    });
+    
+    // Submit final order
+    document.getElementById('finalOrderForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            name: document.getElementById('name').value,
+            phone: document.getElementById('phone').value,
+            address: document.getElementById('address').value
+        };
+        
+        const submitButton = this.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = 'Submitting...';
+        
+        fetch('{{ url_for("submit_order") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Order submitted successfully! Order ID: #' + data.order_id);
+                location.reload();
+            } else {
+                alert(data.message || 'Failed to submit order');
+                submitButton.disabled = false;
+                submitButton.textContent = 'Submit Order';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred. Please try again.');
+            submitButton.disabled = false;
+            submitButton.textContent = 'Submit Order';
+        });
+    });
+    {% endif %}
+</script>
+{% endblock %}

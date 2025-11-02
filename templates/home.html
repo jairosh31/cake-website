@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Heavenly Delights Bakery{% endblock %}
+
+{% block content %}
+<section class="hero-section fade-in">
+    <h1>Welcome to Heavenly Delights Bakery</h1>
+    <p>Experience the finest artisanal cakes and baked goods, crafted with passion and served with a smile.</p>
+    <a href="{{ url_for('menu') }}" class="btn-primary">Explore Our Menu</a>
+</section>
+
+<section class="featured-products">
+    <h2 class="text-center">Our Customer Favorites</h2>
+    <div class="product-grid">
+        <div class="product-card">
+            <img src="{{ url_for('static', filename='Birthday.jpg') }}" alt="Birthday Cake">
+            <div class="product-info">
+                <h3>Birthday Cake</h3>
+                <p>Perfectly crafted birthday cakes made with premium ingredients, customized to make your celebration unforgettable.</p>
+            </div>
+        </div>
+        <div class="product-card">
+            <img src="{{ url_for('static', filename='wedding.jpg') }}" alt="Wedding Cake">
+            <div class="product-info">
+                <h3>Wedding Cake</h3>
+                <p>Elegant multi-tiered wedding cakes that are as beautiful as they are delicious, making your special day even more memorable.</p>
+            </div>
+        </div>
+        <div class="product-card">
+            <img src="{{ url_for('static', filename='valentines.jpg') }}" alt="Valentine's Day Cake">
+            <div class="product-info">
+                <h3>Classic Heart Valentine's Day Cake</h3>
+                <p>Show your love with our romantic heart-shaped cakes, perfect for expressing your affection.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mt-4 text-center">
+    <h2>Why Choose Heavenly Delights?</h2>
+    <div class="product-grid mt-3">
+        <div class="product-card">
+            <div class="product-info">
+                <h3>Premium Quality</h3>
+                <p>We use only the finest ingredients to ensure every bite is exceptional.</p>
+            </div>
+        </div>
+        <div class="product-card">
+            <div class="product-info">
+                <h3>Custom Designs</h3>
+                <p>From simple to extravagant, we bring your vision to life.</p>
+            </div>
+        </div>
+        <div class="product-card">
+            <div class="product-info">
+                <h3>Fresh Daily</h3>
+                <p>Every cake and pastry is baked fresh daily for optimal taste and quality.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

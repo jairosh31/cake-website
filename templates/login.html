@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Heavenly Delights Bakery{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 class="text-center">Welcome Back!</h2>
+    <p class="text-center" style="color: var(--text-medium); margin-bottom: 1.5rem;">
+        Login to access your account, cart, and orders
+    </p>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'error' %}
+                <div style="padding: 1rem; margin-bottom: 1rem; border-radius: 5px; background-color: #f8d7da; color: #721c24; text-align: center;">
+                    <strong>Error:</strong> {{ message }}
+                </div>
+                {% else %}
+                <div style="padding: 1rem; margin-bottom: 1rem; border-radius: 5px; background-color: #d4edda; color: #155724; text-align: center;">
+                    <strong>Success:</strong> {{ message }}
+                </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <form method="POST" action="{{ url_for('login') }}" autocomplete="on" novalidate>
+        <input type="hidden" name="csrf_token" value="">
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="your.email@example.com" required autocomplete="email" value="" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 5px; font-size: 1rem;">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 5px; font-size: 1rem;">
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; padding: 0.75rem; font-size: 1rem; cursor: pointer;">Login to My Account</button>
+        
+        <div style="text-align: center; margin-top: 1.5rem; padding: 1rem; background-color: var(--light-cream); border-radius: 5px;">
+            <small style="color: var(--text-medium); display: block; margin-bottom: 0.5rem;">
+                <strong>Working Demo Accounts:</strong>
+            </small>
+            <div style="margin: 0.5rem 0;">
+                <small style="color: var(--text-dark); display: block;">
+                    <strong>Email:</strong> admin@bakery.com | <strong>Password:</strong> admin123
+                </small>
+            </div>
+            <div style="margin: 0.5rem 0;">
+                <small style="color: var(--text-dark); display: block;">
+                    <strong>Email:</strong> customer@example.com | <strong>Password:</strong> customer123
+                </small>
+            </div>
+            <div style="margin: 0.5rem 0;">
+                <small style="color: var(--text-dark); display: block;">
+                    <strong>Email:</strong> test@gmail.com | <strong>Password:</strong> test123
+                </small>
+            </div>
+            <div style="margin: 0.5rem 0;">
+                <small style="color: var(--text-dark); display: block;">
+                    <strong>Email:</strong> user@gmail.com | <strong>Password:</strong> password123
+                </small>
+            </div>
+        </div>
+        
+        <p class="text-center mt-2">
+            <a href="{{ url_for('home') }}" style="color: var(--accent-brown); text-decoration: none;">← Back to Home</a>
+        </p>
+    </form>
+</div>
+
+<script>
+// Simple form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form[method="POST"]');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                e.preventDefault();
+                alert('Please enter both email and password');
+                return false;
+            }
+            
+            if (!email.includes('@')) {
+                e.preventDefault();
+                alert('Please enter a valid email address');
+                return false;
+            }
+            
+            // Form will submit normally
+            return true;
+        });
+    }
+});
+    </script>
+{% endblock %}
